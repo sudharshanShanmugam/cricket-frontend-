@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import EmptyMatches from '../components/EmptyMatches.jsx';
 import MatchCard from '../components/MatchCard.jsx';
 import { Empty, ErrorNote, Loading, Tabs } from '../components/ui.jsx';
 import { useConnected, useMatches } from '../lib/live.js';
@@ -34,7 +35,7 @@ export default function Home() {
       {groups[tab].length ? (
         groups[tab].map((m) => <MatchCard key={m.id} match={m} />)
       ) : (
-        <Empty>{{ live: 'No match is live right now.', upcoming: 'No upcoming matches.', results: 'No results yet.' }[tab]}</Empty>
+        <EmptyMatches key={tab} tab={tab} />
       )}
     </>
   );
