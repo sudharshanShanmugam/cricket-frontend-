@@ -1,45 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import Celebration from '../components/Celebration.jsx';
 import { AtTheCrease, ScoreHero } from '../components/Scoreboard.jsx';
 import { Commentary, Scorecard, Squads } from '../components/Scorecard.jsx';
 import { Empty, Loading, Tabs } from '../components/ui.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { useConnected, useMatch } from '../lib/live.js';
 
-const ALERTS = { four: 'FOUR!', six: 'SIX!', wicket: 'WICKET!' };
-
-/** Big banner when a new boundary, wicket or result arrives. */
-function useFlash(match) {
-  const [flash, setFlash] = useState(null);
-  const seen = useRef(null);
-
-  useEffect(() => {
-    if (!match) return;
-    const previous = seen.current;
-    seen.current = { id: match.id, events: match.eventCount, lines: match.commentary.length };
-    // Stay quiet on first load and on undo.
-    if (!previous || previous.id !== match.id || match.eventCount <= previous.events) return;
-    const fresh = match.commentary.slice(previous.lines);
-    const alert = [...fresh].reverse().find((c) => ALERTS[c.kind]);
-    if (match.status === 'completed') setFlash({ kind: 'result', text: match.result.text, key: match.rev });
-    else if (alert) setFlash({ kind: alert.kind, text: ALERTS[alert.kind], key: match.rev });
-  }, [match]);
-
-  useEffect(() => {
-    if (!flash) return undefined;
-    const timer = setTimeout(() => setFlash(null), 2800);
-    return () => clearTimeout(timer);
-  }, [flash]);
-
-  return flash;
-}
-
 export default function MatchPage() {
   const { id } = useParams();
   const { match, error } = useMatch(id);
   const connected = useConnected();
   const { isAdmin } = useAuth();
-  const flash = useFlash(match);
   const [tab, setTab] = useState('live');
   const [copied, setCopied] = useState(false);
 
@@ -63,7 +35,7 @@ export default function MatchPage() {
   return (
     <>
       {!connected && <p className="offline">Reconnecting to live updates…</p>}
-      {flash && <div key={flash.key} className={`flash ${flash.kind}`} role="status">{flash.text}</div>}
+      {!isAdmin && <Celebration match={match} />}
       <ScoreHero match={match}>
         <button type="button" className="share" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>
       </ScoreHero>

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AtTheCrease, ScoreHero } from '../components/Scoreboard.jsx';
-import { Chips, Empty, ErrorNote, Loading, Sheet } from '../components/ui.jsx';
+import { Chips, Dropdown, Empty, ErrorNote, Loading, Sheet } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { nameOf } from '../lib/format.js';
 import { useConnected, useMatch } from '../lib/live.js';
@@ -25,13 +25,16 @@ function Toss({ match, send, busy }) {
 
 function Select({ label, players, value, onChange, exclude }) {
   return (
-    <label>
+    <div className="field">
       {label}
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">Select player</option>
-        {players.filter((p) => p.id !== exclude).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-      </select>
-    </label>
+      <Dropdown
+        label={label}
+        placeholder="Select player"
+        value={value}
+        options={players.filter((p) => p.id !== exclude).map((p) => ({ value: p.id, label: p.name }))}
+        onChange={onChange}
+      />
+    </div>
   );
 }
 
@@ -79,7 +82,7 @@ function PlayerList({ players, onPick, busy, detail }) {
 }
 
 const bowlerChoices = (match, inn) =>
-  match.teams[inn.bowlingTeam].players.filter((p) => p.id !== inn.lastOverBowlerId && p.id !== inn.bowlerId);
+  match.teams[inn.bowlingTeam].players.filter((p) => p.id !== inn.bowlerId);
 
 const bowlerFigures = (inn) => (id) => {
   const b = inn.bowling.find((x) => x.id === id);

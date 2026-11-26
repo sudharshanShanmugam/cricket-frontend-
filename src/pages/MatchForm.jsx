@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Chips, Empty, ErrorNote, Loading } from '../components/ui.jsx';
+import { Chips, Dropdown, Empty, ErrorNote, Loading } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 
 /** Value for <input type="datetime-local"> in the device's own time zone. */
@@ -22,18 +22,16 @@ function TeamPicker({ label, teams, value, other, onChange }) {
   return (
     <fieldset>
       <legend>{label}</legend>
-      <select
-        aria-label={label}
+      <Dropdown
+        label={label}
+        placeholder="Select team"
         value={value.teamId}
-        required
-        onChange={(e) => {
-          const picked = teams.find((t) => t.id === e.target.value);
-          onChange({ teamId: e.target.value, playerIds: picked?.players.map((p) => p.id) ?? [] });
+        options={teams.map((t) => ({ value: t.id, label: t.name, disabled: t.id === other }))}
+        onChange={(teamId) => {
+          const picked = teams.find((t) => t.id === teamId);
+          onChange({ teamId, playerIds: picked?.players.map((p) => p.id) ?? [] });
         }}
-      >
-        <option value="">Select team</option>
-        {teams.map((t) => <option key={t.id} value={t.id} disabled={t.id === other}>{t.name}</option>)}
-      </select>
+      />
       {team && (
         <>
           <p className="muted">Playing today: {value.playerIds.length} of {team.players.length}. Tap to change.</p>
@@ -99,6 +97,10 @@ export default function MatchForm() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    if (!form.teamA.teamId || !form.teamB.teamId) {
+      setError('Select both teams');
+      return;
+    }
     if (form.teamA.playerIds.length < 2 || form.teamB.playerIds.length < 2) {
       setError('Pick at least 2 players in each team');
       return;

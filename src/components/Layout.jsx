@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
+import { Sheet } from './ui.jsx';
 
 export default function Layout({ children }) {
   const { isAdmin, logout } = useAuth();
@@ -9,6 +10,13 @@ export default function Layout({ children }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  const [askLogout, setAskLogout] = useState(false);
+  const closeLogout = useCallback(() => setAskLogout(false), []);
+  const confirmLogout = () => {
+    closeLogout();
+    logout();
+  };
 
   return (
     <>
@@ -23,7 +31,7 @@ export default function Layout({ children }) {
             {isAdmin ? (
               <>
                 <NavLink to="/admin">Scorer</NavLink>
-                <button type="button" className="link" onClick={logout}>Logout</button>
+                <button type="button" className="link" onClick={() => setAskLogout(true)}>Logout</button>
               </>
             ) : (
               <NavLink to="/login">Login</NavLink>
@@ -32,6 +40,15 @@ export default function Layout({ children }) {
         </div>
       </header>
       <main>{children}</main>
+      {askLogout && isAdmin && (
+        <Sheet title="Logout" onClose={closeLogout}>
+          <p>Log out of the scorer account?</p>
+          <div className="actions">
+            <button type="button" className="btn" onClick={closeLogout}>Cancel</button>
+            <button type="button" className="btn danger-solid" onClick={confirmLogout}>Logout</button>
+          </div>
+        </Sheet>
+      )}
     </>
   );
 }
