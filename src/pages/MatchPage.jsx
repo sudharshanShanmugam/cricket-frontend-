@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Celebration from '../components/Celebration.jsx';
+import PlayerOfMatch from '../components/PlayerOfMatch.jsx';
 import { AtTheCrease, ScoreHero } from '../components/Scoreboard.jsx';
 import { Commentary, Scorecard, Squads } from '../components/Scorecard.jsx';
 import { Empty, Loading, Tabs } from '../components/ui.jsx';
@@ -9,6 +10,9 @@ import { useConnected, useMatch } from '../lib/live.js';
 
 export default function MatchPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  // 'default' means the match was opened directly, e.g. from a shared link.
+  const openedDirectly = useLocation().key === 'default';
   const { match, error } = useMatch(id);
   const connected = useConnected();
   const { isAdmin } = useAuth();
@@ -36,12 +40,14 @@ export default function MatchPage() {
     <>
       {!connected && <p className="offline">Reconnecting to live updates…</p>}
       {!isAdmin && <Celebration match={match} />}
+      <button type="button" className="back" onClick={() => (openedDirectly ? navigate('/') : navigate(-1))}>← Back</button>
       <ScoreHero match={match}>
         <button type="button" className="share" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>
       </ScoreHero>
       {isAdmin && (match.status === 'live' || match.status === 'upcoming') && (
         <Link className="btn primary block" to={`/admin/matches/${match.id}/score`}>Open scoring panel</Link>
       )}
+      <PlayerOfMatch match={match} />
       <AtTheCrease match={match} />
       <Tabs value={tab} onChange={setTab} tabs={[['live', 'Commentary'], ['card', 'Scorecard'], ['squads', 'Squads']]} />
       {tab === 'live' && <Commentary match={match} />}

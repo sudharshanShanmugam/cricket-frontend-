@@ -1,15 +1,23 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import EmptyMatches from '../components/EmptyMatches.jsx';
 import MatchCard from '../components/MatchCard.jsx';
-import { Empty, ErrorNote, Loading } from '../components/ui.jsx';
+import { Empty, ErrorNote, Loading, Tabs } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { useMatches } from '../lib/live.js';
-
-const ORDER = { live: 0, upcoming: 1, completed: 2, abandoned: 3 };
 
 export default function AdminHome() {
   const { matches, error, reload } = useMatches();
   const [actionError, setActionError] = useState('');
+  const [picked, setPicked] = useState(null);
+
+  const groups = {
+    live: matches?.filter((m) => m.status === 'live') ?? [],
+    upcoming: matches?.filter((m) => m.status === 'upcoming') ?? [],
+    // Abandoned matches are finished too.
+    results: matches?.filter((m) => m.status === 'completed' || m.status === 'abandoned') ?? [],
+  };
+  const tab = picked ?? ['live', 'upcoming', 'results'].find((k) => groups[k].length) ?? 'live';
 
   const remove = async (m) => {
     if (!window.confirm(`Delete ${m.teams[0].name} vs ${m.teams[1].name}? Its scorecard will be lost.`)) return;
@@ -32,7 +40,19 @@ export default function AdminHome() {
       <ErrorNote>{actionError || error}</ErrorNote>
       {!matches && !error && <Loading />}
       {matches?.length === 0 && <Empty>Add your teams first, then create a match.</Empty>}
-      {matches && [...matches].sort((a, b) => ORDER[a.status] - ORDER[b.status]).map((m) => (
+      {matches?.length > 0 && (
+        <Tabs
+          value={tab}
+          onChange={setPicked}
+          tabs={[
+            ['live', `Live (${groups.live.length})`],
+            ['upcoming', `Upcoming (${groups.upcoming.length})`],
+            ['results', `Completed (${groups.results.length})`],
+          ]}
+        />
+      )}
+      {matches?.length > 0 && !groups[tab].length && <EmptyMatches key={tab} tab={tab} />}
+      {groups[tab].map((m) => (
         <MatchCard key={m.id} match={m}>
           <Link className="btn primary small" to={`/admin/matches/${m.id}/score`}>
             {{ upcoming: 'Start scoring', live: 'Continue scoring' }[m.status] ?? 'Correct score'}

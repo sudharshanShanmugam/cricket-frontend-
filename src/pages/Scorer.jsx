@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import PlayerOfMatch from '../components/PlayerOfMatch.jsx';
 import { AtTheCrease, ScoreHero } from '../components/Scoreboard.jsx';
 import { Chips, Dropdown, Empty, ErrorNote, Loading, Sheet } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
@@ -365,6 +366,7 @@ export default function Scorer() {
         </section>
       )}
       {match.phase === 'ready' && <Keypad key={id} match={match} inn={inn} send={send} busy={busy} />}
+      <PlayerOfMatch match={match} />
       {done && (
         <section className="card result-card">
           <h2>{match.result.text}</h2>

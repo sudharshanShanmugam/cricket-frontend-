@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
+import AwardCard from './AwardCard.jsx';
 import Leaders from './Leaders.jsx';
 import MatchCard from './MatchCard.jsx';
 import { Empty, ErrorNote, Loading } from './ui.jsx';
@@ -48,11 +49,26 @@ function Final({ rows, league, final }) {
   );
 }
 
+/** The leader is shown as the tournament goes on, and confirmed once the final is over. */
+function Tournament({ player, final }) {
+  const matches = `${player.completed} ${player.completed === 1 ? 'match' : 'matches'}`;
+  return (
+    <AwardCard
+      title="Man of the Tournament"
+      icon="🏆"
+      player={player}
+      shortName={player.shortName}
+      teamName={player.teamName}
+      note={final?.status === 'completed' ? `Winner after ${matches}.` : `Leading so far, after ${matches}.`}
+    />
+  );
+}
+
 export default function PointsTable({ data, error }) {
   if (!data) {
     return error ? <Empty><ErrorNote>{error}</ErrorNote></Empty> : <Loading text="Fetching points…" />;
   }
-  const { rows, league, final, leaders } = data;
+  const { rows, league, final, leaders, playerOfTournament } = data;
   if (!rows.length) return <Empty>The table will appear once teams are added.</Empty>;
 
   return (
@@ -100,6 +116,7 @@ export default function PointsTable({ data, error }) {
         </table>
       </div>
       <Final rows={rows} league={league} final={final} />
+      {playerOfTournament && <Tournament player={playerOfTournament} final={final} />}
       {/* Absent while an older server is still being updated. */}
       {leaders && <Leaders leaders={leaders} />}
     </>
