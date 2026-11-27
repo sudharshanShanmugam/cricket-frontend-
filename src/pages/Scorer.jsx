@@ -39,6 +39,31 @@ function Select({ label, players, value, onChange, exclude }) {
   );
 }
 
+/** Level scores: the scorer or referee decides how the match is settled. */
+function TieChoice({ match, send, busy, onSuperOver, onClose }) {
+  // A final needs a winner, and league points do not apply to it.
+  const league = match.stage !== 'final';
+  const again = match.innings.some((i) => i.superOver);
+
+  return (
+    <Sheet title="Scores are level" onClose={onClose}>
+      <div className="tie-choice">
+        <p className="muted">{league ? 'How should this match be decided?' : 'The final needs a winner.'}</p>
+        {league && (
+          <button type="button" className="btn block" disabled={busy} onClick={() => send({ type: 'abandon' })}>
+            <b>Give 1 point each</b>
+            <small>The match ends as a tie</small>
+          </button>
+        )}
+        <button type="button" className="btn primary block" disabled={busy} onClick={onSuperOver}>
+          <b>{again ? 'Play another Super Over' : 'Play a Super Over'}</b>
+          <small>One over each, the winner takes the match</small>
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
 function StartInnings({ match, send, busy }) {
   // Innings come in pairs: the match itself, then one pair for each Super Over.
   const played = match.innings.length;
@@ -55,6 +80,9 @@ function StartInnings({ match, send, busy }) {
   const [strikerId, setStriker] = useState('');
   const [nonStrikerId, setNonStriker] = useState('');
   const [bowlerId, setBowler] = useState('');
+  // The card is remounted for each innings, so the question is asked after every tie.
+  const [asking, setAsking] = useState(match.phase === 'tied');
+  const closeChoice = useCallback(() => setAsking(false), []);
 
   return (
     <section className="card form">
@@ -74,16 +102,12 @@ function StartInnings({ match, send, busy }) {
       >
         {superOver ? 'Start Super Over innings' : 'Start innings'}
       </button>
-      {match.phase === 'tied' && (
-        <button
-          type="button"
-          className="btn block finish-tied"
-          disabled={busy}
-          onClick={() => window.confirm('Finish the match as a tie, without a Super Over?') && send({ type: 'abandon' })}
-        >
-          Finish as a tie
+      {match.phase === 'tied' && match.stage !== 'final' && (
+        <button type="button" className="btn block finish-tied" disabled={busy} onClick={() => setAsking(true)}>
+          Give 1 point each instead
         </button>
       )}
+      {asking && <TieChoice match={match} send={send} busy={busy} onSuperOver={closeChoice} onClose={closeChoice} />}
     </section>
   );
 }
@@ -259,7 +283,7 @@ function MoreActions({ match, inn, send, busy }) {
           <button type="button" className="btn" disabled={busy} onClick={() => act({ type: 'end_innings' }, 'End this innings now?')}>End innings</button>
         </>
       )}
-      {/* While scores are level the start card offers "Finish as a tie" instead. */}
+      {/* While scores are level the start card offers the tie choice instead. */}
       {match.phase !== 'tied' && (
         <button
           type="button"
@@ -268,7 +292,7 @@ function MoreActions({ match, inn, send, busy }) {
           onClick={() =>
             act(
               { type: 'abandon' },
-              levelScores ? 'Stop here and record the match as a tie?' : 'Abandon this match? No result will be declared.',
+              levelScores ? (match.stage === 'final' ? 'Stop here and record the match as a tie?' : 'Stop here and give 1 point each?') : 'Abandon this match? No result will be declared.',
             )
           }
         >

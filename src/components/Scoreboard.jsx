@@ -6,7 +6,7 @@ export function ScoreHero({ match, children }) {
   const inn = match.innings.at(-1);
   let line = '';
   if (match.result) line = match.result.text;
-  else if (match.phase === 'tied') line = 'Scores level · Super Over next';
+  else if (match.phase === 'tied') line = 'Scores level · Waiting for the decision';
   else if (match.phase === 'innings_break') line = `${inn.superOver ? superOverName(inn.superOver) : 'Innings'} break · Target ${inn.runs + 1}`;
   else if (inn?.chase) line = `${inn.superOver ? `${superOverName(inn.superOver)} · ` : ''}Need ${inn.chase.need} from ${inn.chase.ballsLeft} balls`;
   else if (inn?.superOver) line = `${superOverName(inn.superOver)} in progress`;

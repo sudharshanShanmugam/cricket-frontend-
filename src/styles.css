@@ -82,6 +82,9 @@ main { max-width: 720px; margin: auto; padding: 12px 12px calc(40px + env(safe-a
 .btn.danger-solid { background: var(--red); border-color: var(--red); color: #fff; }
 .btn.small { min-height: 40px; padding: 6px 12px; font-size: 0.86rem; }
 .btn.block { display: flex; width: 100%; }
+.tie-choice { display: grid; gap: 10px; }
+.tie-choice .btn { flex-direction: column; gap: 2px; min-height: 64px; }
+.tie-choice small { font-size: 0.8rem; font-weight: 400; opacity: 0.85; }
 a.btn.block, h1 + .btn.block { margin-bottom: 12px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .back { display: inline-block; color: var(--muted); font-size: 0.88rem; font-weight: 600; padding: 4px 0 8px; }

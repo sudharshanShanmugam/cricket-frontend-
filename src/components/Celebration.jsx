@@ -5,7 +5,7 @@ const SCENES = {
   six: { title: 'SIX!', hero: '🚀', bits: ['🎉', '🔥', '⭐', '🎊'], note: 'Out of the park!' },
   wicket: { title: 'OUT!', hero: '☝️', bits: ['💥', '🔴', '😱'], note: 'Wicket falls' },
   wide: { title: 'WIDE', hero: '🙆', bits: ['↔️'], note: 'Extra run' },
-  tied: { title: 'SUPER OVER!', hero: '⚡', bits: ['🔥', '⭐', '😮', '✨'], note: 'Scores are level' },
+  tied: { title: 'MATCH TIED!', hero: '⚡', bits: ['🔥', '⭐', '😮', '✨'], note: 'Scores are level' },
   result: { title: 'MATCH OVER', hero: '🏆', bits: ['🎉', '🎊', '⭐', '👏'] },
 };
 const DURATION = 2800;
