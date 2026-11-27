@@ -1,14 +1,15 @@
-import { formatDate, matchTitle, oversLabel, teamScore } from '../lib/format.js';
+import { formatDate, matchTitle, oversLabel, superOverName, superScore, teamScore } from '../lib/format.js';
 import { StatusBadge } from './MatchCard.jsx';
 import { OverBalls } from './ui.jsx';
 
 export function ScoreHero({ match, children }) {
   const inn = match.innings.at(-1);
-  const first = match.innings[0];
   let line = '';
   if (match.result) line = match.result.text;
-  else if (match.phase === 'innings_break') line = `Innings break · Target ${first.runs + 1}`;
-  else if (inn?.chase) line = `Need ${inn.chase.need} from ${inn.chase.ballsLeft} balls`;
+  else if (match.phase === 'tied') line = 'Scores level · Super Over next';
+  else if (match.phase === 'innings_break') line = `${inn.superOver ? superOverName(inn.superOver) : 'Innings'} break · Target ${inn.runs + 1}`;
+  else if (inn?.chase) line = `${inn.superOver ? `${superOverName(inn.superOver)} · ` : ''}Need ${inn.chase.need} from ${inn.chase.ballsLeft} balls`;
+  else if (inn?.superOver) line = `${superOverName(inn.superOver)} in progress`;
   else if (match.toss) line = `${match.teams[match.toss.winner].name} won the toss and chose to ${match.toss.decision}`;
   else line = `Starts ${formatDate(match.scheduledAt)}`;
 
@@ -21,6 +22,7 @@ export function ScoreHero({ match, children }) {
       </div>
       {match.teams.map((team, i) => {
         const score = teamScore(match, i);
+        const extra = superScore(match, i);
         const batting = match.status === 'live' && inn && !inn.closed && inn.battingTeam === i;
         return (
           <div key={i} className={`hero-team ${batting ? 'batting' : ''} ${score ? '' : 'idle'}`}>
@@ -28,6 +30,9 @@ export function ScoreHero({ match, children }) {
             {score ? (
               <span className="score">
                 <b data-testid={`score-${i}`}>{score.runs}/{score.wickets}</b> <small>({score.overs_text})</small>
+                {extra && (
+                  <em className="super-score">{superOverName(extra.superOver)} <strong>{extra.runs}/{extra.wickets}</strong> ({extra.overs_text})</em>
+                )}
               </span>
             ) : (
               <span className="score"><small>{match.toss ? 'Yet to bat' : ''}</small></span>

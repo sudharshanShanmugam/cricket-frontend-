@@ -5,6 +5,7 @@ const SCENES = {
   six: { title: 'SIX!', hero: '🚀', bits: ['🎉', '🔥', '⭐', '🎊'], note: 'Out of the park!' },
   wicket: { title: 'OUT!', hero: '☝️', bits: ['💥', '🔴', '😱'], note: 'Wicket falls' },
   wide: { title: 'WIDE', hero: '🙆', bits: ['↔️'], note: 'Extra run' },
+  tied: { title: 'SUPER OVER!', hero: '⚡', bits: ['🔥', '⭐', '😮', '✨'], note: 'Scores are level' },
   result: { title: 'MATCH OVER', hero: '🏆', bits: ['🎉', '🎊', '⭐', '👏'] },
 };
 const DURATION = 2800;
@@ -23,7 +24,7 @@ function useScenes(match) {
   useEffect(() => {
     if (!match) return;
     const previous = seen.current;
-    seen.current = { id: match.id, events: match.eventCount, lines: match.commentary.length, status: match.status };
+    seen.current = { id: match.id, events: match.eventCount, lines: match.commentary.length, status: match.status, phase: match.phase };
     // Stay quiet on first load. An undo also cancels whatever is playing.
     if (!previous || previous.id !== match.id) return;
     if (match.eventCount < previous.events) {
@@ -38,6 +39,9 @@ function useScenes(match) {
       const kind = sceneOf(line);
       const dismissal = kind === 'wicket' ? line.text.split('OUT! ')[1] : '';
       next.push({ kind, note: dismissal || SCENES[kind].note, key: `${match.rev}-${kind}` });
+    }
+    if (match.phase === 'tied' && previous.phase !== 'tied') {
+      next.push({ kind: 'tied', note: SCENES.tied.note, key: `${match.rev}-tied` });
     }
     if (match.status === 'completed' && previous.status !== 'completed') {
       next.push({ kind: 'result', note: match.result.text, key: `${match.rev}-result` });

@@ -66,6 +66,12 @@ main { max-width: 720px; margin: auto; padding: 12px 12px calc(40px + env(safe-a
 .score { white-space: nowrap; }
 .score b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .score small { color: var(--muted); }
+.score { text-align: right; }
+.super-score { display: block; font-style: normal; font-size: 0.75rem; font-weight: 650; color: var(--orange); }
+.super-score strong { font-size: 0.9rem; }
+.hero .super-score { color: var(--amber); }
+.super-tag { margin-left: 8px; vertical-align: 2px; }
+.finish-tied { margin-top: 10px; }
 .winner .team-name { color: var(--green); }
 .card-line { margin: 8px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--orange); }
 .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -197,11 +203,13 @@ td.who small.notout { color: var(--green); }
 .cheer.wicket { --tone: var(--red); }
 .cheer.wide { --tone: #b54708; }
 .cheer.result { --tone: var(--green); }
+.cheer.tied { --tone: #b93815; }
 .cheer-card { position: relative; min-width: min(280px, 100%); max-width: 100%; padding: 18px 28px 22px; text-align: center; color: #fff; background: var(--tone); border: 4px solid rgb(255 255 255 / 0.85); border-radius: 24px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.4); animation: cheer-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 .cheer-hero { font-size: 4.2rem; line-height: 1.2; }
 .cheer-title { font-size: 3.6rem; font-weight: 900; line-height: 1.1; letter-spacing: 0.03em; }
 .cheer-note { margin-top: 6px; font-weight: 650; overflow-wrap: anywhere; }
-.cheer.result .cheer-title { font-size: 2rem; }
+.cheer.result .cheer-title, .cheer.tied .cheer-title { font-size: 2rem; }
+.tied .cheer-hero { animation: cheer-beat 0.6s 0.3s ease-in-out 3; }
 .cheer-bits span { position: absolute; left: var(--x); bottom: -12%; font-size: var(--size); animation: cheer-rise 2.2s var(--delay) ease-out both; }
 .four .cheer-hero { animation: cheer-swing 0.9s 0.15s ease-in-out both; }
 .six .cheer-hero { animation: cheer-launch 1.6s 0.2s ease-in-out both; }

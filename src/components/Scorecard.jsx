@@ -1,3 +1,4 @@
+import { superOverName } from '../lib/format.js';
 import { Empty } from './ui.jsx';
 
 function Innings({ match, inn }) {
@@ -5,7 +6,7 @@ function Innings({ match, inn }) {
   return (
     <section className="card">
       <div className="innings-head">
-        <h3>{match.teams[inn.battingTeam].name}</h3>
+        <h3>{match.teams[inn.battingTeam].name}{inn.superOver > 0 && <span className="badge upcoming super-tag">{superOverName(inn.superOver)}</span>}</h3>
         <b>{inn.runs}/{inn.wickets} <small>({inn.overs_text} ov)</small></b>
       </div>
       <table>
@@ -47,7 +48,8 @@ function Innings({ match, inn }) {
 
 export function Scorecard({ match }) {
   if (!match.innings.length) return <Empty>The scorecard appears once play begins.</Empty>;
-  return [...match.innings].reverse().map((inn) => <Innings key={inn.battingTeam} match={match} inn={inn} />);
+  // Latest innings first. Innings are only ever added or removed at the end, so the index is a stable key.
+  return match.innings.map((inn, i) => <Innings key={i} match={match} inn={inn} />).reverse();
 }
 
 export function Commentary({ match }) {

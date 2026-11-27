@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { AtTheCrease, ScoreHero } from '../components/Scoreboard.jsx';
 import { Chips, Dropdown, Empty, ErrorNote, Loading, Sheet } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
-import { nameOf } from '../lib/format.js';
+import { nameOf, superOverName } from '../lib/format.js';
 import { useConnected, useMatch } from '../lib/live.js';
 
 function Toss({ match, send, busy }) {
@@ -39,20 +39,29 @@ function Select({ label, players, value, onChange, exclude }) {
 }
 
 function StartInnings({ match, send, busy }) {
-  const second = match.innings.length === 1;
+  // Innings come in pairs: the match itself, then one pair for each Super Over.
+  const played = match.innings.length;
+  const previous = match.innings.at(-1);
+  const superOver = Math.floor(played / 2);
+  const chasing = played % 2 === 1;
   const { winner, decision } = match.toss;
-  const firstBat = decision === 'bat' ? winner : 1 - winner;
-  const batting = second ? 1 - firstBat : firstBat;
+  let batting;
+  if (!previous) batting = decision === 'bat' ? winner : 1 - winner;
+  // The side that batted second goes first in the next Super Over.
+  else batting = chasing ? 1 - previous.battingTeam : previous.battingTeam;
+  const stage = chasing ? '2nd innings' : '1st innings';
+  const heading = superOver ? `${superOverName(superOver)} · ${stage}` : `Start ${stage}`;
   const [strikerId, setStriker] = useState('');
   const [nonStrikerId, setNonStriker] = useState('');
   const [bowlerId, setBowler] = useState('');
 
   return (
     <section className="card form">
-      <h2>{second ? 'Start 2nd innings' : 'Start 1st innings'}</h2>
+      <h2>{heading}</h2>
       <p className="muted">
-        {match.teams[batting].name} to bat{second ? `, target ${match.innings[0].runs + 1}` : ''}
+        {match.teams[batting].name} to bat{chasing ? `, target ${previous.runs + 1}` : ''}
       </p>
+      {superOver > 0 && <p className="muted">One over each. 2 wickets end the innings.</p>}
       <Select label="Striker" players={match.teams[batting].players} value={strikerId} onChange={setStriker} exclude={nonStrikerId} />
       <Select label="Non-striker" players={match.teams[batting].players} value={nonStrikerId} onChange={setNonStriker} exclude={strikerId} />
       <Select label="Opening bowler" players={match.teams[1 - batting].players} value={bowlerId} onChange={setBowler} />
@@ -62,8 +71,18 @@ function StartInnings({ match, send, busy }) {
         disabled={busy || !strikerId || !nonStrikerId || !bowlerId}
         onClick={() => send({ type: 'innings_start', strikerId, nonStrikerId, bowlerId })}
       >
-        Start innings
+        {superOver ? 'Start Super Over innings' : 'Start innings'}
       </button>
+      {match.phase === 'tied' && (
+        <button
+          type="button"
+          className="btn block finish-tied"
+          disabled={busy}
+          onClick={() => window.confirm('Finish the match as a tie, without a Super Over?') && send({ type: 'abandon' })}
+        >
+          Finish as a tie
+        </button>
+      )}
     </section>
   );
 }
@@ -226,6 +245,8 @@ function MoreActions({ match, inn, send, busy }) {
     if (await send(event)) close();
   };
   const crease = inn && !inn.closed ? [inn.strikerId, inn.nonStrikerId].filter(Boolean) : [];
+  // In or after a Super Over the match proper has already finished level.
+  const levelScores = match.innings.some((i) => i.superOver);
 
   return (
     <section className="actions">
@@ -237,7 +258,22 @@ function MoreActions({ match, inn, send, busy }) {
           <button type="button" className="btn" disabled={busy} onClick={() => act({ type: 'end_innings' }, 'End this innings now?')}>End innings</button>
         </>
       )}
-      <button type="button" className="btn danger" disabled={busy} onClick={() => act({ type: 'abandon' }, 'Abandon this match? No result will be declared.')}>Abandon match</button>
+      {/* While scores are level the start card offers "Finish as a tie" instead. */}
+      {match.phase !== 'tied' && (
+        <button
+          type="button"
+          className="btn danger"
+          disabled={busy}
+          onClick={() =>
+            act(
+              { type: 'abandon' },
+              levelScores ? 'Stop here and record the match as a tie?' : 'Abandon this match? No result will be declared.',
+            )
+          }
+        >
+          {levelScores ? 'End as a tie' : 'Abandon match'}
+        </button>
+      )}
 
       {sheet === 'bowler' && (
         <Sheet title="Change bowler" onClose={close}>
@@ -310,7 +346,7 @@ export default function Scorer() {
       <AtTheCrease match={match} />
 
       {match.phase === 'toss' && <Toss {...props} />}
-      {(match.phase === 'innings_start' || match.phase === 'innings_break') && <StartInnings key={match.innings.length} {...props} />}
+      {['innings_start', 'innings_break', 'tied'].includes(match.phase) && <StartInnings key={match.innings.length} {...props} />}
       {match.phase === 'need_batter' && (
         <section className="card">
           <h2>Select new batter</h2>
