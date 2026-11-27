@@ -193,6 +193,22 @@ td.who small.notout { color: var(--green); }
   .points th, .points td, .points td:last-child { padding-inline: 3px; }
   .points thead th { letter-spacing: 0; }
 }
+.section-title { display: flex; align-items: center; gap: 8px; margin: 18px 2px 10px; font-size: 1.15rem; font-weight: 800; }
+.section-title::before { content: ''; flex: none; width: 5px; height: 1.1em; border-radius: 99px; background: linear-gradient(var(--amber), var(--orange)); }
+.tabs + .section-title { margin-top: 6px; }
+.leaders { padding: 4px 14px; }
+.leaders > p { padding-block: 8px; }
+.leaders ol { list-style: none; margin: 0; padding: 0; }
+.leaders li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f1f3; }
+.leaders li:last-child { border-bottom: 0; }
+.leaders li:first-child .position { background: var(--ink); color: #fff; }
+.leader-name { flex: 1; min-width: 0; font-weight: 750; overflow-wrap: anywhere; }
+.leader-name small { display: block; font-weight: 400; color: var(--muted); font-size: 0.76rem; }
+.leader-value { flex: none; min-width: 58px; padding: 4px 8px; border-radius: 10px; background: #fff1e8; color: #b93815; text-align: center; line-height: 1.15; }
+.leader-value b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.leader-value small { font-size: 0.66rem; font-weight: 650; text-transform: uppercase; }
+.leaders li:first-child .leader-value { background: linear-gradient(135deg, var(--amber), var(--orange)); color: #fff; }
+
 .finalists { text-align: center; }
 .finalists p { margin: 0 0 12px; font-size: 1.05rem; }
 .finalists p span { color: var(--orange); font-weight: 900; padding: 0 6px; }

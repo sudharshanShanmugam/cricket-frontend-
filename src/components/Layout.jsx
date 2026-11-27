@@ -22,9 +22,9 @@ export default function Layout({ children }) {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <Link to="/" className="brand" aria-label="Trident Cricket Tournaments home">
+          <Link to="/" className="brand" aria-label="Trident Cricket Tournament home">
             <img src="/trident-logo.png" alt="itTrident" />
-            <span>Cricket Tournaments</span>
+            <span>Cricket Tournament</span>
           </Link>
           <nav>
             <NavLink to="/" end>Scores</NavLink>

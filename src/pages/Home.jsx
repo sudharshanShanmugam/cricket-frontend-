@@ -32,7 +32,7 @@ export default function Home() {
           ['live', `Live (${groups.live.length})`],
           ['upcoming', `Upcoming (${groups.upcoming.length})`],
           ['results', `Results (${groups.results.length})`],
-          ['points', 'Points'],
+          ['points', 'Info'],
         ]}
       />
       {tab === 'points' ? (

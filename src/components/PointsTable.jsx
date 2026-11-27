@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
+import Leaders from './Leaders.jsx';
 import MatchCard from './MatchCard.jsx';
 import { Empty, ErrorNote, Loading } from './ui.jsx';
 
@@ -51,13 +52,14 @@ export default function PointsTable({ data, error }) {
   if (!data) {
     return error ? <Empty><ErrorNote>{error}</ErrorNote></Empty> : <Loading text="Fetching points…" />;
   }
-  const { rows, league, final } = data;
+  const { rows, league, final, leaders } = data;
   if (!rows.length) return <Empty>The table will appear once teams are added.</Empty>;
 
   return (
     <>
+      <h2 className="section-title">Points Table</h2>
       <div className="card points">
-        <table>
+        <table aria-label="Points table">
           <thead>
             <tr>
               <th scope="col">Team</th>
@@ -98,6 +100,8 @@ export default function PointsTable({ data, error }) {
         </table>
       </div>
       <Final rows={rows} league={league} final={final} />
+      {/* Absent while an older server is still being updated. */}
+      {leaders && <Leaders leaders={leaders} />}
     </>
   );
 }
