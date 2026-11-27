@@ -50,22 +50,23 @@ function useRefresh(load, join) {
   }, [load, join]);
 }
 
-export function useMatches() {
-  const [matches, setMatches] = useState(null);
+/** A list that is reloaded whenever any match changes. */
+function useLobbyData(path) {
+  const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const latest = useRef(0);
 
   const load = useCallback(async () => {
     const request = ++latest.current;
     try {
-      const data = await api('/matches');
+      const next = await api(path);
       if (request !== latest.current) return; // a newer request supersedes this one
-      setMatches(data);
+      setData(next);
       setError('');
     } catch (e) {
       if (request === latest.current) setError(e.message);
     }
-  }, []);
+  }, [path]);
   const join = useCallback(() => socket.emit('lobby:join'), []);
 
   useRefresh(load, join);
@@ -77,8 +78,15 @@ export function useMatches() {
     };
   }, [load]);
 
-  return { matches, error, reload: load };
+  return { data, error, reload: load };
 }
+
+export function useMatches() {
+  const { data, error, reload } = useLobbyData('/matches');
+  return { matches: data, error, reload };
+}
+
+export const usePoints = () => useLobbyData('/points');
 
 export function useMatch(id) {
   const [match, setMatch] = useState(null);

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatDate, oversLabel, teamScore } from '../lib/format.js';
+import { formatDate, matchTitle, oversLabel, teamScore } from '../lib/format.js';
 
 export function StatusBadge({ status }) {
   const label = { live: 'LIVE', upcoming: 'Upcoming', completed: 'Result', abandoned: 'Abandoned' }[status];
@@ -12,7 +12,7 @@ export default function MatchCard({ match, children }) {
       <Link to={`/match/${match.id}`}>
         <div className="card-meta">
           <StatusBadge status={match.status} />
-          <span>{[match.title, oversLabel(match.overs), match.venue].filter(Boolean).join(' · ')}</span>
+          <span>{[matchTitle(match), oversLabel(match.overs), match.venue].filter(Boolean).join(' · ')}</span>
         </div>
         {match.teams.map((team, i) => {
           const score = teamScore(match, i);

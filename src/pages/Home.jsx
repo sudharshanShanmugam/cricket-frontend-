@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import EmptyMatches from '../components/EmptyMatches.jsx';
 import MatchCard from '../components/MatchCard.jsx';
+import PointsTable from '../components/PointsTable.jsx';
 import { Empty, ErrorNote, Loading, Tabs } from '../components/ui.jsx';
-import { useConnected, useMatches } from '../lib/live.js';
+import { useConnected, useMatches, usePoints } from '../lib/live.js';
 
 export default function Home() {
   const { matches, error } = useMatches();
+  const points = usePoints();
   const connected = useConnected();
   const [picked, setPicked] = useState(null);
 
@@ -30,9 +32,12 @@ export default function Home() {
           ['live', `Live (${groups.live.length})`],
           ['upcoming', `Upcoming (${groups.upcoming.length})`],
           ['results', `Results (${groups.results.length})`],
+          ['points', 'Points'],
         ]}
       />
-      {groups[tab].length ? (
+      {tab === 'points' ? (
+        <PointsTable data={points.data} error={points.error} />
+      ) : groups[tab].length ? (
         groups[tab].map((m) => <MatchCard key={m.id} match={m} />)
       ) : (
         <EmptyMatches key={tab} tab={tab} />

@@ -1,4 +1,4 @@
-import { formatDate, oversLabel, teamScore } from '../lib/format.js';
+import { formatDate, matchTitle, oversLabel, teamScore } from '../lib/format.js';
 import { StatusBadge } from './MatchCard.jsx';
 import { OverBalls } from './ui.jsx';
 
@@ -16,7 +16,7 @@ export function ScoreHero({ match, children }) {
     <section className="hero">
       <div className="card-meta">
         <StatusBadge status={match.status} />
-        <span>{[match.title, oversLabel(match.overs), match.venue].filter(Boolean).join(' · ')}</span>
+        <span>{[matchTitle(match), oversLabel(match.overs), match.venue].filter(Boolean).join(' · ')}</span>
         {children}
       </div>
       {match.teams.map((team, i) => {

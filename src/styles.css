@@ -47,9 +47,6 @@ button:disabled { opacity: 0.45; cursor: default; }
   .brand span { font-size: 0.72rem; }
   .topbar nav a, .link { padding-inline: 3px; font-size: 0.76rem; }
 }
-@media (max-width: 380px) {
-  .tabs button { font-size: 0.76rem; white-space: nowrap; padding-inline: 2px; }
-}
 
 main { max-width: 720px; margin: auto; padding: 12px 12px calc(40px + env(safe-area-inset-bottom)); }
 
@@ -84,8 +81,15 @@ a.btn.block, h1 + .btn.block { margin-bottom: 12px; }
 .back { display: inline-block; color: var(--muted); font-size: 0.88rem; font-weight: 600; padding: 4px 0 8px; }
 
 .tabs { display: flex; gap: 4px; background: #e9ebef; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
-.tabs button { flex: 1; min-height: 40px; border: 0; background: none; border-radius: 9px; font-weight: 650; font-size: 0.85rem; color: var(--muted); padding: 4px; }
+.tabs button { flex: 1 1 auto; white-space: nowrap; min-height: 40px; border: 0; background: none; border-radius: 9px; font-weight: 650; font-size: 0.85rem; color: var(--muted); padding: 4px; }
 .tabs button[aria-selected='true'] { background: #fff; color: var(--orange); box-shadow: 0 1px 3px rgb(16 24 40 / 0.12); }
+@media (max-width: 380px) {
+  .tabs button { font-size: 0.76rem; padding-inline: 2px; }
+}
+@media (max-width: 350px) {
+  .tabs { gap: 2px; }
+  .tabs button { font-size: 0.7rem; padding-inline: 1px; }
+}
 
 .state { text-align: center; padding: 48px 16px; color: var(--muted); }
 .spinner { width: 34px; height: 34px; margin: auto; border: 4px solid var(--line); border-top-color: var(--orange); border-radius: 50%; animation: spin 0.8s linear infinite; }
@@ -140,6 +144,53 @@ td.who small.notout { color: var(--green); }
 .squads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .squads ol { margin: 0; padding-left: 20px; font-size: 0.88rem; }
 .squads li { padding: 3px 0; overflow-wrap: anywhere; }
+
+.points { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow-x: auto; }
+/* Each team sits on its own rounded strip. */
+.points table { border-collapse: separate; border-spacing: 0 8px; margin: -8px 0 -4px; }
+.points th, .points td { padding: 12px 10px; text-align: center; vertical-align: middle; white-space: nowrap; }
+.points thead th { background: var(--orange); color: #fff; border: 0; letter-spacing: 0.06em; padding-block: 13px; }
+.points thead th:first-child { text-align: left; padding-left: 18px; border-radius: 12px 0 0 12px; }
+.points thead th:last-child { padding-right: 14px; border-radius: 0 12px 12px 0; }
+.points abbr { text-decoration: none; }
+.points tbody th, .points td { background: #fff; border-block: 1px solid var(--line); }
+.points td, .points td:last-child { width: 8%; font-size: 0.92rem; font-weight: 600; color: #475467; }
+.points tbody th { text-align: left; text-transform: none; font-size: 0.94rem; font-weight: 750; color: var(--ink); white-space: normal; padding-left: 14px; border-left: 1px solid var(--line); border-radius: 14px 0 0 14px; }
+.points td:last-child { padding-right: 14px; border-right: 1px solid var(--line); border-radius: 0 14px 14px 0; }
+.points tbody tr.top > * { background: #fff3eb; border-color: #f9ae80; }
+.team-cell { display: flex; align-items: center; gap: 10px; }
+.team-label { min-width: 0; }
+.team-label small { display: block; font-weight: 400; color: var(--muted); font-size: 0.74rem; }
+.points .badge { display: inline-block; margin-left: 6px; padding: 1px 7px; vertical-align: 1px; }
+.team-cell .avatar { box-shadow: 0 0 0 3px #fff, 0 2px 8px rgb(242 97 34 / 0.35); }
+.position { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f2f4f7; color: var(--muted); font-size: 0.76rem; font-weight: 800; }
+.top .position { background: var(--ink); color: #fff; }
+.points .nrr { font-weight: 750; }
+.points .nrr.up { color: var(--green); }
+.points .nrr.down { color: var(--red); }
+.points .nrr.even { color: var(--muted); }
+.pts { display: inline-grid; place-items: center; min-width: 38px; height: 32px; padding: 0 8px; border-radius: 10px; background: #fff1e8; color: #b93815; font-size: 1.05rem; font-weight: 850; }
+.top .pts { background: linear-gradient(135deg, var(--amber), var(--orange)); color: #fff; box-shadow: 0 3px 8px rgb(242 97 34 / 0.35); }
+@media (max-width: 520px) {
+  .points table { border-spacing: 0 6px; margin-top: -6px; }
+  .points th, .points td, .points td:last-child { padding: 11px 4px; width: 1%; }
+  .points tbody th, .points thead th:first-child { width: auto; padding-left: 10px; }
+  .points td:last-child, .points thead th:last-child { padding-right: 7px; }
+  .points tbody th, .points td, .points td:last-child { font-size: 0.8rem; }
+  .team-cell { gap: 6px; }
+  .team-cell .avatar { width: 28px; height: 28px; font-size: 0.56rem; box-shadow: none; }
+  .position { width: 18px; height: 18px; font-size: 0.66rem; }
+  .pts { min-width: 28px; height: 26px; padding: 0 5px; border-radius: 8px; font-size: 0.86rem; }
+}
+@media (max-width: 359px) {
+  .team-cell .avatar { display: none; }
+  .points th, .points td, .points td:last-child { padding-inline: 3px; }
+  .points thead th { letter-spacing: 0; }
+}
+.finalists { text-align: center; }
+.finalists p { margin: 0 0 12px; font-size: 1.05rem; }
+.finalists p span { color: var(--orange); font-weight: 900; padding: 0 6px; }
+.champion { background: #e7f6ec; color: var(--green); border-radius: 10px; padding: 10px 12px; text-align: center; font-weight: 750; margin: 0 0 12px; }
 
 .cheer { --tone: var(--blue); position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; overflow: hidden; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--tone) 55%, transparent), rgb(16 24 40 / 0.6)); animation: cheer-fade 2.8s ease forwards; }
 .cheer.six { --tone: var(--purple); }
