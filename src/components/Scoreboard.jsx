@@ -57,7 +57,8 @@ export function ScoreHero({ match, children }) {
 export function AtTheCrease({ match }) {
   const inn = match.innings.at(-1);
   if (!inn || inn.closed || match.status !== 'live') return null;
-  const batters = [inn.strikerId, inn.nonStrikerId].map((id) => inn.batting.find((b) => b.id === id));
+  const ids = inn.lastBatter ? [inn.strikerId] : [inn.strikerId, inn.nonStrikerId];
+  const batters = ids.map((id) => inn.batting.find((b) => b.id === id));
   // Between overs, keep showing the bowler who has just finished.
   const bowler = inn.bowling.find((b) => b.id === (inn.bowlerId ?? inn.lastOverBowlerId));
   const over = inn.overs.at(-1);
@@ -78,6 +79,9 @@ export function AtTheCrease({ match }) {
             ) : (
               <tr key={i}><td className="who muted" colSpan="6">Waiting for new batter…</td></tr>
             ),
+          )}
+          {inn.lastBatter && (
+            <tr><td className="who muted" colSpan="6">Last batter, playing alone</td></tr>
           )}
         </tbody>
       </table>

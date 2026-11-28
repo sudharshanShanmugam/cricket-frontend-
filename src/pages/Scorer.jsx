@@ -147,6 +147,7 @@ function WicketSheet({ match, inn, extra, nbExtra, send, busy, onClose }) {
   const [fielderId, setFielder] = useState('');
   const [runs, setRuns] = useState(0);
   const either = kind === 'run out' || kind === 'obstructing the field';
+  const crease = [inn.strikerId, inn.nonStrikerId].filter(Boolean); // one when the last batter is alone
   const needsFielder = ['caught', 'run out', 'stumped'].includes(kind);
   // A bye or leg bye with no run taken is just an ordinary ball.
   const effectiveExtra = (extra === 'bye' || extra === 'legbye') && runs === 0 ? null : extra;
@@ -171,7 +172,7 @@ function WicketSheet({ match, inn, extra, nbExtra, send, busy, onClose }) {
         {either && (
           <>
             <p className="muted">Who is out?</p>
-            <Chips value={playerOutId} onChange={setOut} options={[inn.strikerId, inn.nonStrikerId].map((p) => [p, nameOf(match, inn.battingTeam, p)])} />
+            <Chips value={playerOutId} onChange={setOut} options={crease.map((p) => [p, nameOf(match, inn.battingTeam, p)])} />
             <p className="muted">Runs completed before the wicket</p>
             <Chips value={runs} onChange={setRuns} options={[0, 1, 2, 3].map((n) => [n, n])} />
           </>
@@ -277,7 +278,7 @@ function MoreActions({ match, inn, send, busy }) {
     <section className="actions">
       {inn && !inn.closed && (
         <>
-          <button type="button" className="btn" disabled={busy} onClick={() => act({ type: 'swap_strike' })}>⇄ Swap strike</button>
+          <button type="button" className="btn" disabled={busy || inn.lastBatter} onClick={() => act({ type: 'swap_strike' })}>⇄ Swap strike</button>
           <button type="button" className="btn" disabled={busy || !inn.bowlerId} onClick={() => setSheet('bowler')}>Change bowler</button>
           <button type="button" className="btn" disabled={busy || !crease.length} onClick={() => setSheet('retire')}>Retire batter</button>
           <button type="button" className="btn" disabled={busy} onClick={() => act({ type: 'end_innings' }, 'End this innings now?')}>End innings</button>
